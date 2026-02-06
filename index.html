@@ -44,6 +44,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            padding-bottom: 40px; /* Отступ снизу для мобильной кнопки */
         }
 
         #pollen-canvas {
@@ -78,10 +79,8 @@
             filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
         }
 
-        /* Стиль кнопки сброса */
+        /* Общий стиль кнопки сброса */
         .reset-button {
-            position: absolute;
-            left: 20px; /* Слева от заголовка */
             background: linear-gradient(to bottom, #ff5e5e, #d32f2f);
             border: 2px solid #fff;
             border-radius: 15px;
@@ -101,6 +100,23 @@
         .reset-button:active {
             box-shadow: 0 0 0 #b71c1c, 0 2px 5px rgba(0,0,0,0.3);
             transform: translateY(4px); /* Эффект нажатия */
+        }
+
+        /* Кнопка для ПК (в шапке) */
+        .reset-button.desktop-btn {
+            position: absolute;
+            left: 20px;
+            display: block;
+        }
+
+        /* Кнопка для Мобильных (внизу) */
+        .reset-button.mobile-btn {
+            display: none; /* Скрыта по умолчанию на ПК */
+            margin-top: 30px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 10;
+            width: 200px;
         }
 
         /* --- Сетка улья --- */
@@ -511,7 +527,7 @@
         @media (max-width: 600px) {
             h1 { font-size: 2.5rem; }
             .hex-scene { width: 140px; height: 160px; }
-            .friend-name { font-size: 1.1rem; -webkit-text-stroke: 1px #4a2c0f; }
+            .friend-name { font-size: 1.1rem; -webkit-text-stroke: 1px #4a2c0f; margin-top: 15px; }
             #rpg-ui { width: 80px; height: 80px; top: 10px; right: 10px; }
             #collector-bee { transform: scale(0.8); } 
             
@@ -520,10 +536,23 @@
                 flex-direction: column;
                 margin-top: 20px;
             }
-            .reset-button {
-                position: static;
-                margin-bottom: 10px;
-                transform: none;
+            .reset-button.desktop-btn {
+                display: none; /* Скрываем кнопку в шапке на мобиле */
+            }
+            .reset-button.mobile-btn {
+                display: block; /* Показываем кнопку внизу на мобиле */
+            }
+
+            /* --- ИСПРАВЛЕНИЕ НАЛОЖЕНИЯ НА МОБИЛЬНЫХ --- */
+            /* Поднимаем корону и ранги выше для маленьких карточек */
+            .owner-crown {
+                top: 10px; 
+                font-size: 1.3rem; 
+            }
+            .rarity-label {
+                top: 20px;
+                font-size: 0.6rem;
+                padding: 2px 6px;
             }
         }
     </style>
@@ -589,13 +618,16 @@
     </div>
 
     <header>
-        <button class="reset-button" onclick="resetProgress()">Сброс ранга</button>
+        <button class="reset-button desktop-btn" onclick="resetProgress()">Сброс ранга</button>
         <h1>УЛЕЙ ТИМУРА</h1>
     </header>
 
     <div class="hive-container" id="hiveGrid">
         <!-- Соты генерируются JS -->
     </div>
+
+    <!-- Кнопка для мобильных (внизу) -->
+    <button class="reset-button mobile-btn" onclick="resetProgress()">Сброс ранга</button>
 
     <script>
         // ================================================================
@@ -695,9 +727,17 @@
                 sortHiveData(); 
                 renderHive();   
                 
-                const btn = document.querySelector('.reset-button');
-                const rect = btn.getBoundingClientRect();
-                spawnFloatingText(rect.left + rect.width/2, rect.top, "СБРОС!", "#ff4444");
+                // Эффект всплывающего текста над активной кнопкой
+                // Определяем, какая кнопка сейчас видна (Desktop или Mobile)
+                const desktopBtn = document.querySelector('.reset-button.desktop-btn');
+                const mobileBtn = document.querySelector('.reset-button.mobile-btn');
+                
+                let activeBtn = (getComputedStyle(mobileBtn).display !== 'none') ? mobileBtn : desktopBtn;
+                
+                if (activeBtn) {
+                    const rect = activeBtn.getBoundingClientRect();
+                    spawnFloatingText(rect.left + rect.width/2, rect.top, "СБРОС!", "#ff4444");
+                }
             }
         }
 
