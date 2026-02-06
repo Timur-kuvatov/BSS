@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Улей Тимура | Friend Hive</title>
+    <!-- Подключаем шрифты -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700&family=Russo+One&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Цвета редкости */
+            --basic-color: #cd853f;
+            --rare-color: #c0c0c0;
+            --epic-color: #ffea00;
+            --legendary-color: #00ced1;
+            
+            /* Цвета для Mythic */
+            --mythic-start: #7b1fa2;
+            --mythic-end: #4a148c;
+            
+            /* Цвета для Gifted Mythic */
+            --gifted-start: #d500f9;
+            --gifted-mid: #aa00ff;
+            --gifted-end: #6200ea;
+            
+            --honey-bg: #fffbe6;
+            --text-stroke: #4a3b2a;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ffae00, #ffcc33, #ffdd44);
+            font-family: 'Fredoka One', cursive;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #pollen-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            position: relative; /* Для позиционирования кнопки */
+            z-index: 2;
+            margin-top: 40px;
+            text-align: center;
+            animation: floatHeader 3s ease-in-out infinite;
+            width: 100%;
+            max-width: 1100px; /* Ширина контента для выравнивания кнопки */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            color: #ffdd44;
+            text-shadow: 4px 4px 0px #663300, -2px -2px 0px #ffaa00;
+            margin: 0;
+            letter-spacing: 2px;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+        }
+
+        /* Стиль кнопки сброса */
+        .reset-button {
+            position: absolute;
+            left: 20px; /* Слева от заголовка */
+            background: linear-gradient(to bottom, #ff5e5e, #d32f2f);
+            border: 2px solid #fff;
+            border-radius: 15px;
+            padding: 10px 20px;
+            color: white;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b71c1c, 0 5px 10px rgba(0,0,0,0.3); /* 3D эффект */
+            transition: all 0.1s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .reset-button:active {
+            box-shadow: 0 0 0 #b71c1c, 0 2px 5px rgba(0,0,0,0.3);
+            transform: translateY(4px); /* Эффект нажатия */
+        }
+
+        /* --- Сетка улья --- */
+        .hive-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 1100px;
+            padding: 40px 10px;
+            gap: 20px;
+            transition: all 0.5s ease;
+        }
+
+        /* --- 3D Сцена --- */
+        .hex-scene {
+            width: 200px;
+            height: 230px;
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.3s ease, order 0.5s ease;
+        }
+        
+        .hex-scene:active {
+            transform: scale(0.95);
+        }
+
+        .hex-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+
+        .hex-card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .hex-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- ЛИЦЕВАЯ СТОРОНА --- */
+        .hex-front {
+            background: #443322;
+            z-index: 2;
+            transition: background 0.3s ease, filter 0.3s ease;
+        }
+
+        .hex-inner-front {
+            width: 90%;
+            height: 90%;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background: radial-gradient(circle at 30% 30%, #fffbe6, #ffcc66);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #5a3a1a;
+            padding: 10px;
+            position: relative; /* Важно для абсолютного позиционирования детей */
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        /* --- ЗАДНЯЯ СТОРОНА --- */
+        .hex-back {
+            background: #333;
+            transform: rotateY(180deg);
+        }
+
+        .hex-inner-back {
+            width: 90%;
+            height: 90%;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background: #2a1e15;
+            color: #ffdd44;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            padding-top: 35px; /* Сдвигаем контент ниже к линии */
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .contact-row {
+            margin: 5px 0;
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            width: 100%;
+            text-align: center;
+            cursor: copy;
+            transition: background 0.2s;
+            overflow: hidden; /* Обрезаем всё что вылезает */
+        }
+
+        .contact-row:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .contact-label {
+            font-weight: bold;
+            color: #aaa;
+            font-size: 0.75rem;
+            display: block;
+        }
+
+        .contact-val {
+            font-weight: bold;
+            font-size: 0.8rem; /* Уменьшили шрифт */
+            white-space: nowrap; /* Запрет переноса на новую строку */
+            overflow: hidden; /* Скрытие лишнего */
+            text-overflow: ellipsis; /* Троеточие в конце */
+            width: 100%; /* На всю ширину */
+            display: block;
+        }
+
+        /* Стиль для уровня улья на обороте */
+        .hive-level-display {
+            margin-top: 5px; /* Уменьшили отступ до линии */
+            font-size: 0.7rem;
+            color: #aaa;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 5px;
+            width: 80%;
+            text-align: center;
+        }
+
+        .hive-level-display span {
+            color: #ffd700; /* Золотой цвет для цифры */
+            font-size: 0.85rem;
+            margin-left: 3px;
+        }
+
+        /* --- Стили редкости (Окантовка) --- */
+        .hex-scene[data-rarity="basic"] .hex-front { background: var(--basic-color); }
+        
+        .hex-scene[data-rarity="rare"] .hex-front { 
+            background: linear-gradient(to bottom, #d7d7d7, #a0a0a0);
+            box-shadow: inset 0 0 10px rgba(255,255,255,0.5);
+        }
+        
+        .hex-scene[data-rarity="epic"] .hex-front { 
+            background: var(--epic-color); 
+            filter: drop-shadow(0 0 5px rgba(255, 234, 0, 0.6));
+        }
+        .hex-scene[data-rarity="legendary"] .hex-front { background: var(--legendary-color); }
+        
+        .hex-scene[data-rarity="mythic"] .hex-front {
+            background: linear-gradient(45deg, var(--mythic-start), var(--mythic-end));
+            filter: drop-shadow(0 0 3px rgba(156, 39, 176, 0.5));
+        }
+        
+        /* === GIFTED MYTHIC === */
+        .hex-scene[data-golden="true"] .hex-front {
+            background: linear-gradient(135deg, 
+                #bf953f 0%, 
+                #fcf6ba 25%, 
+                #b38728 50%, 
+                #fbf5b7 75%, 
+                #aa771c 100%
+            );
+            background-size: 200% 200%;
+            animation: luxuryShine 4s linear infinite;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5)) drop-shadow(0 0 5px rgba(255, 215, 0, 0.6));
+            z-index: 5;
+        }
+
+        .hex-scene[data-golden="true"] .hex-inner-front {
+            transform: scale(0.92); 
+            background: radial-gradient(circle at 50% 30%, #4a148c, #1a0033);
+            color: #fff;
+        }
+        
+        .hex-scene[data-golden="true"] .friend-name {
+            color: #ffd700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            -webkit-text-stroke: 0px;
+        }
+        
+        .hex-scene[data-golden="true"] .friend-note {
+            background: linear-gradient(to right, #bf953f, #aa771c);
+            color: #000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        /* --- НЕЗАВИСИМЫЕ ИНДИКАТОРЫ --- */
+        
+        /* Корона */
+        .owner-crown {
+            position: absolute;
+            top: 35px; /* Независимая позиция */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.6rem;
+            color: gold;
+            text-shadow: 0 2px 2px rgba(0,0,0,0.5);
+            line-height: 1;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Текстовая метка ранга */
+        .rarity-label {
+            position: absolute;
+            top: 45px; /* Независимая позиция */
+            left: 50%;
+            transform: translateX(-50%);
+            
+            font-size: 0.7rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            
+            background: rgba(0, 0, 0, 0.6); 
+            backdrop-filter: blur(2px);
+            
+            padding: 3px 10px;
+            border-radius: 20px; 
+            
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            
+            transition: all 0.3s ease;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Цвета текста рангов */
+        .hex-scene[data-rarity="basic"] .rarity-label { 
+            color: #e0e0e0; 
+            border-color: #cd853f;
+        }
+        .hex-scene[data-rarity="rare"] .rarity-label { 
+            color: #fff; 
+            border-color: #c0c0c0;
+            text-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
+        .hex-scene[data-rarity="epic"] .rarity-label { 
+            color: #ffea00; 
+            border-color: #ffea00;
+            text-shadow: 0 0 5px rgba(255, 234, 0, 0.5);
+        }
+        .hex-scene[data-rarity="legendary"] .rarity-label { 
+            color: #00ced1; 
+            border-color: #00ced1;
+            text-shadow: 0 0 5px rgba(0, 206, 209, 0.5);
+        }
+        .hex-scene[data-rarity="mythic"] .rarity-label { 
+            color: #e040fb; 
+            border-color: #e040fb;
+            text-shadow: 0 0 5px rgba(224, 64, 251, 0.5);
+        }
+
+        .friend-name {
+            font-family: 'Russo One', sans-serif;
+            font-size: 1.5rem;
+            line-height: 1.1;
+            margin-bottom: 8px;
+            color: #fff;
+            -webkit-text-stroke: 1.5px #4a2c0f;
+            text-shadow: 3px 3px 0px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+
+        .friend-note {
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 800;
+            background: rgba(255,255,255,0.8);
+            padding: 3px 10px;
+            border-radius: 12px;
+            color: #333;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .floating-text {
+            position: fixed;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 0px #000;
+            pointer-events: none;
+            z-index: 1000;
+            animation: floatUp 1.5s forwards;
+        }
+
+        /* --- RPG SYSTEM CSS --- */
+        #rpg-ui {
+            position: fixed;
+            top: 70px; 
+            right: 15px;
+            width: 100px;
+            height: 100px;
+            z-index: 100;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .pot-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        #pot-full-layer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            overflow: hidden;
+            transition: height 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 0 0 50% 50%; 
+        }
+
+        .svg-pot {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* Летающая пчела-сборщик */
+        #collector-bee {
+            position: fixed;
+            top: 20px;
+            right: -300px;
+            z-index: 101;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transform-origin: center center;
+        }
+
+        #bee-body {
+            font-size: 3.5rem;
+            z-index: 2;
+            margin-top: -15px;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.2));
+            animation: beeHover 0.2s infinite alternate ease-in-out;
+        }
+
+        #bee-held-pot {
+            width: 100px;
+            height: 100px;
+            z-index: 3;
+            display: none;
+            animation: potWobble 1s infinite ease-in-out alternate;
+        }
+
+        /* Анимации */
+        @keyframes luxuryShine {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        @keyframes floatHeader {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { transform: translateY(-50px) scale(1.2); opacity: 1; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+        
+        @keyframes beeHover {
+            from { transform: translateY(0) rotate(-5deg); }
+            to { transform: translateY(-3px) rotate(5deg); }
+        }
+
+        @keyframes potWobble {
+            0% { transform: rotate(-3deg) translateY(0); }
+            100% { transform: rotate(3deg) translateY(2px); }
+        }
+
+        @keyframes sweat {
+            0% { opacity: 0; transform: translateY(0); }
+            50% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(10px); }
+        }
+
+        @media (max-width: 900px) {
+            .hive-container { max-width: 700px; }
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            .hex-scene { width: 140px; height: 160px; }
+            .friend-name { font-size: 1.1rem; -webkit-text-stroke: 1px #4a2c0f; }
+            #rpg-ui { width: 80px; height: 80px; top: 10px; right: 10px; }
+            #collector-bee { transform: scale(0.8); } 
+            
+            /* Адаптив для хедера и кнопки на мобильных */
+            header {
+                flex-direction: column;
+                margin-top: 20px;
+            }
+            .reset-button {
+                position: static;
+                margin-bottom: 10px;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="pollen-canvas"></canvas>
+
+    <!-- RPG UI -->
+    <div id="rpg-ui">
+        <div class="pot-container" id="static-pot">
+            <svg class="svg-pot" viewBox="0 0 100 100">
+                <defs>
+                    <linearGradient id="honeyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#ffce00;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#ff8c00;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#fff;stop-opacity:0.4" />
+                        <stop offset="50%" style="stop-color:#fff;stop-opacity:0.1" />
+                        <stop offset="100%" style="stop-color:#fff;stop-opacity:0.3" />
+                    </linearGradient>
+                    <clipPath id="potInnerShape">
+                         <circle cx="50" cy="55" r="40" />
+                    </clipPath>
+                </defs>
+                <!-- Задняя стенка горшка (теперь темная для контраста) -->
+                <circle cx="50" cy="55" r="42" fill="rgba(0,0,0,0.3)" stroke="#8b4513" stroke-width="2" />
+                
+                <g clip-path="url(#potInnerShape)">
+                    <rect id="honey-fill-rect" x="0" y="100" width="100" height="100" fill="url(#honeyGrad)" transition="y 0.4s" />
+                </g>
+                <circle cx="50" cy="55" r="42" fill="url(#glassGrad)" pointer-events="none"/>
+                <path d="M25,35 Q35,35 30,55" stroke="white" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.6" />
+                <ellipse cx="50" cy="18" rx="35" ry="10" fill="rgba(200,200,200,0.3)" stroke="#5c4033" stroke-width="3" />
+                <ellipse cx="50" cy="18" rx="25" ry="6" fill="none" stroke="#5c4033" stroke-width="1" opacity="0.5" />
+                <path d="M75,22 Q85,25 82,40 Q80,50 75,45" fill="#ffce00" stroke="#cc8800" stroke-width="1" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- Анимация Пчелы -->
+    <div id="collector-bee">
+        <div id="bee-held-pot">
+             <svg class="svg-pot" viewBox="0 0 100 100" style="overflow: visible;">
+                <circle cx="50" cy="55" r="42" fill="url(#honeyGrad)" stroke="#8b4513" stroke-width="3" />
+                <circle cx="50" cy="55" r="42" fill="url(#glassGrad)" />
+                <ellipse cx="50" cy="18" rx="35" ry="10" fill="#ffce00" stroke="#5c4033" stroke-width="3" />
+                <path d="M78,25 Q90,30 88,55 Q86,75 80,65" fill="#ffce00" stroke="#cc8800" stroke-width="1" />
+                <path d="M85,80 Q85,90 85,85" fill="#ffce00" stroke="#cc8800" stroke-width="2">
+                     <animate attributeName="d" values="M88,70 Q88,75 88,70; M88,95 Q88,100 88,95" dur="0.8s" repeatCount="indefinite" />
+                     <animate attributeName="opacity" values="1;0" dur="0.8s" repeatCount="indefinite" />
+                </path>
+                <path d="M25,35 Q35,35 30,55" stroke="white" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.6" />
+            </svg>
+        </div>
+        <div id="bee-body">🐝</div>
+        <div style="position: absolute; top: 50px; left: -10px; width: 20px; height: 30px; animation: sweat 1s infinite;">
+            <svg viewBox="0 0 20 30" width="100%" height="100%">
+                <path d="M10,0 Q18,15 10,25 Q2,15 10,0" fill="#ffce00" stroke="#cc8800" stroke-width="1" />
+            </svg>
+        </div>
+    </div>
+
+    <header>
+        <button class="reset-button" onclick="resetProgress()">Сброс ранга</button>
+        <h1>УЛЕЙ ТИМУРА</h1>
+    </header>
+
+    <div class="hive-container" id="hiveGrid">
+        <!-- Соты генерируются JS -->
+    </div>
+
+    <script>
+        // ================================================================
+        // НАСТРОЙКИ ДАННЫХ И ПРОГРЕССА
+        // ================================================================
+        
+        const RARITY_LEVELS = ['basic', 'rare', 'epic', 'legendary', 'mythic'];
+        
+        // ВСЕ КРОМЕ ВЛАДЕЛЬЦА ТЕПЕРЬ BASIC
+        // Чтобы писать диапазоны (19-20) или текст, используйте кавычки: "19-20"
+        let HIVE_DATA = [
+            { name: "Тимур", rarity: "mythic", isGolden: true, note: "Owner", isOwner: true, tg: "@Sifur001", dc: "poxi_jedai", clicks: 0, hiveLevel: "19-20" },
+            { name: "Лёха", rarity: "basic", note: "Red Hive", tg: "@atonofy", dc: "-", clicks: 0, hiveLevel: "18" },
+            { name: "Ред", rarity: "basic", note: "Red Hive", tg: "@Chupapimunyan_nn", dc: "-", clicks: 0, hiveLevel: "19-20" },
+            { name: "Димон", rarity: "basic", note: "Blue Hive", tg: "@dimon_blue", dc: "dimon#5555", clicks: 0, hiveLevel: "1" },
+            { name: "Стиг", rarity: "basic", note: "Farmer", tg: "@stig_farm", dc: "stig#1234", clicks: 0, hiveLevel: "1" },
+            { name: "Катя", rarity: "basic", note: "Helper", tg: "@katya_help", dc: "kate#8888", clicks: 0, hiveLevel: "1" },
+            { name: "Макс", rarity: "basic", note: "", tg: "@max_power", dc: "max#7777", clicks: 0, hiveLevel: "1" },
+            { name: "Соня", rarity: "basic", note: "Scout", tg: "@sonya_scout", dc: "sonya#4444", clicks: 0, hiveLevel: "1" },
+            { name: "Нубик", rarity: "basic", note: "Bee?", tg: "@noob123", dc: "noob#0000", clicks: 0, hiveLevel: "1" }
+        ];
+
+        // ================================================================
+        // СИСТЕМА ПРОКАЧКИ И СОРТИРОВКИ
+        // ================================================================
+        
+        function upgradeBee(bee) {
+            if (bee.isGolden) return false;
+
+            const currentIndex = RARITY_LEVELS.indexOf(bee.rarity);
+            
+            if (currentIndex < RARITY_LEVELS.length - 1) {
+                bee.rarity = RARITY_LEVELS[currentIndex + 1];
+                return true;
+            } 
+            else if (currentIndex === RARITY_LEVELS.length - 1) {
+                bee.isGolden = true;
+                return true;
+            }
+            return false;
+        }
+
+        function getBeeScore(bee) {
+            if (bee.isOwner) return 9999;
+            let score = RARITY_LEVELS.indexOf(bee.rarity) * 10;
+            if (bee.isGolden) score += 5;
+            return score;
+        }
+
+        function sortHiveData() {
+            HIVE_DATA.sort((a, b) => {
+                return getBeeScore(b) - getBeeScore(a);
+            });
+        }
+
+        function processLevelUps() {
+            let anyLevelUp = false;
+            HIVE_DATA.forEach(bee => {
+                // Условие: Не менее 10 кликов для повышения уровня
+                if ((bee.clicks || 0) >= 10) {
+                    const changed = upgradeBee(bee);
+                    if (changed) {
+                        bee.clicks = 0; // Сброс кликов после повышения
+                        anyLevelUp = true;
+                        
+                        // Визуальный эффект для конкретной карточки
+                        const card = document.querySelector(`.hex-scene[data-name="${bee.name}"]`);
+                        if(card) {
+                            const rect = card.getBoundingClientRect();
+                            spawnFloatingText(rect.left + 50, rect.top, "LEVEL UP!", "#ffd700");
+                        }
+                    }
+                }
+            });
+
+            if (anyLevelUp) {
+                sortHiveData();
+                renderHive();
+            }
+        }
+
+        function resetProgress() {
+            playCollectSound(); 
+            
+            let needsRender = false;
+            
+            HIVE_DATA.forEach(bee => {
+                if (!bee.isOwner) { // Only reset non-owners
+                    bee.rarity = 'basic';
+                    bee.isGolden = false;
+                    bee.clicks = 0;
+                    needsRender = true;
+                }
+            });
+
+            if (needsRender) {
+                sortHiveData(); 
+                renderHive();   
+                
+                const btn = document.querySelector('.reset-button');
+                const rect = btn.getBoundingClientRect();
+                spawnFloatingText(rect.left + rect.width/2, rect.top, "СБРОС!", "#ff4444");
+            }
+        }
+
+        // ================================================================
+        // RPG LOGIC
+        // ================================================================
+        let currentHoney = 0;
+        const maxHoney = 100;
+        let isCollecting = false;
+
+        function addHoney(e, beeName) {
+            if (isCollecting) return;
+
+            // 1. Мед
+            currentHoney += 10;
+            if (currentHoney > maxHoney) currentHoney = maxHoney;
+            
+            const fillRect = document.getElementById('honey-fill-rect');
+            const newY = 100 - (currentHoney * 0.85); 
+            if (fillRect) fillRect.setAttribute('y', newY);
+
+            spawnFloatingText(e.clientX, e.clientY, "+10 Мёда");
+
+            // 2. Накопление кликов для пчелы
+            const bee = HIVE_DATA.find(b => b.name === beeName);
+            if (bee) {
+                bee.clicks = (bee.clicks || 0) + 1;
+            }
+
+            // 3. Если горшочек полон - вызываем пчелу-сборщика
+            if (currentHoney >= maxHoney) {
+                triggerBeeCollection();
+            }
+        }
+
+        // --- ЗВУК ---
+        let audioCtx;
+        let humNodes = [];
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function startHumSound() {
+            if (!audioCtx) initAudio();
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+
+            osc1.type = 'triangle'; osc1.frequency.value = 130;
+            osc2.type = 'triangle'; osc2.frequency.value = 134;
+
+            filter.type = 'lowpass'; filter.frequency.value = 400;
+
+            osc1.connect(gainNode); osc2.connect(gainNode);
+            gainNode.connect(filter); filter.connect(audioCtx.destination);
+
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 0.5);
+
+            osc1.start(); osc2.start();
+            humNodes = { osc1, osc2, gainNode };
+        }
+
+        function stopHumSound() {
+            if (humNodes.gainNode) {
+                const now = audioCtx.currentTime;
+                humNodes.osc1.frequency.exponentialRampToValueAtTime(80, now + 1.0);
+                humNodes.osc2.frequency.exponentialRampToValueAtTime(82, now + 1.0);
+                humNodes.gainNode.gain.linearRampToValueAtTime(0, now + 1.0);
+                humNodes.osc1.stop(now + 1.0); humNodes.osc2.stop(now + 1.0);
+                humNodes = {};
+            }
+        }
+
+        function triggerBeeCollection() {
+            isCollecting = true;
+            const bee = document.getElementById('collector-bee');
+            const staticPot = document.getElementById('static-pot');
+            const beeHeldPot = document.getElementById('bee-held-pot');
+            const fillRect = document.getElementById('honey-fill-rect');
+
+            startHumSound();
+
+            bee.style.transition = "transform 1.5s cubic-bezier(0.25, 1, 0.5, 1)";
+            bee.style.right = "-300px"; 
+            bee.style.transform = "translateX(0)";
+            beeHeldPot.style.display = 'none';
+
+            let flyIn = bee.animate([
+                { right: '-300px' },
+                { right: '15px' }
+            ], { duration: 1200, fill: 'forwards', easing: 'ease-out' });
+
+            flyIn.onfinish = () => {
+                staticPot.style.opacity = '0';
+                beeHeldPot.style.display = 'block';
+
+                setTimeout(() => {
+                    let flyOut = bee.animate([
+                        { right: '15px' },
+                        { right: '120vw' }
+                    ], { duration: 2000, fill: 'forwards', easing: 'ease-in' });
+                    
+                    stopHumSound();
+
+                    flyOut.onfinish = () => {
+                        // Сброс меда
+                        currentHoney = 0;
+                        if(fillRect) fillRect.setAttribute('y', '100');
+                        staticPot.style.opacity = '1';
+                        beeHeldPot.style.display = 'none';
+                        bee.style.right = "-300px"; 
+                        
+                        // !!! ВАЖНО: Вызов проверки повышений уровня !!!
+                        processLevelUps();
+
+                        flyIn.cancel(); flyOut.cancel();
+                        isCollecting = false;
+                    };
+                }, 300);
+            };
+        }
+
+        function spawnFloatingText(x, y, text, color = "#fff") {
+            const floatText = document.createElement('div');
+            floatText.className = 'floating-text';
+            floatText.innerText = text;
+            floatText.style.color = color;
+            floatText.style.left = `${x}px`;
+            floatText.style.top = `${y - 20}px`;
+            document.body.appendChild(floatText);
+            setTimeout(() => floatText.remove(), 1500);
+        }
+
+        // ================================================================
+        // CORE RENDERING
+        // ================================================================
+
+        const hiveContainer = document.getElementById('hiveGrid');
+        
+        function renderHive() {
+            hiveContainer.innerHTML = '';
+
+            HIVE_DATA.forEach((bee) => {
+                const scene = document.createElement('div');
+                scene.className = 'hex-scene';
+                // Добавляем data-name для поиска элемента при левел-апе
+                scene.setAttribute('data-name', bee.name); 
+                scene.setAttribute('data-rarity', bee.rarity.toLowerCase());
+                if (bee.isGolden) scene.setAttribute('data-golden', 'true');
+                
+                const card = document.createElement('div');
+                card.className = 'hex-card';
+                
+                scene.addEventListener('mouseenter', playHoverSound);
+                
+                // Клик = Мёд + Прокачка + Переворот
+                scene.addEventListener('click', (e) => {
+                    addHoney(e, bee.name); // Передаем имя для прокачки
+                    if (!e.target.closest('.contact-row')) {
+                        card.classList.toggle('is-flipped');
+                    }
+                });
+
+                // --- INDEPENDENT INDICATORS LOGIC ---
+                let indicatorHTML = '';
+                
+                if (bee.isOwner || bee.isGolden) {
+                    // Если владелец или Золотой (Gifted) - показываем Корону
+                    indicatorHTML = '<div class="owner-crown">👑</div>';
+                } else {
+                    // Иначе показываем название ранга (Basic, Rare...)
+                    indicatorHTML = `<div class="rarity-label">${bee.rarity.toUpperCase()}</div>`;
+                }
+
+                const noteHTML = bee.note ? `<div class="friend-note">${bee.note}</div>` : '';
+                
+                const frontFace = `
+                    <div class="hex-face hex-front">
+                        <div class="hex-inner-front">
+                            ${indicatorHTML}
+                            <div class="friend-name">${bee.name}</div>
+                            ${noteHTML}
+                        </div>
+                    </div>
+                `;
+
+                const tgText = bee.tg || "@адрес";
+                const dcText = bee.dc || "#flhtc";
+
+                const backFace = `
+                    <div class="hex-face hex-back">
+                        <div class="hex-inner-back">
+                            <div class="contact-row" onclick="copyText(event, '${tgText}')">
+                                <span class="contact-label">TG:</span>
+                                <div class="contact-val">${tgText}</div>
+                            </div>
+                            <div class="contact-row" onclick="copyText(event, '${dcText}')">
+                                <span class="contact-label">DC:</span>
+                                <div class="contact-val">${dcText}</div>
+                            </div>
+                            <div class="hive-level-display">
+                                Hive:<span>${bee.hiveLevel || 1}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                card.innerHTML = frontFace + backFace;
+                scene.appendChild(card);
+                hiveContainer.appendChild(scene);
+            });
+        }
+
+        window.copyText = function(e, text) {
+            e.stopPropagation();
+            playCollectSound();
+            
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try { document.execCommand('copy'); } catch (err) { console.error(err); }
+            document.body.removeChild(textArea);
+        }
+
+        function playHoverSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playCollectSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        // --- Частицы ---
+        const canvas = document.getElementById('pollen-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.size = Math.random() * 4 + 1;
+                this.speed = Math.random() * 1 + 1;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.wobble = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.y -= this.speed;
+                this.wobble += 0.05;
+                this.x += Math.sin(this.wobble) * 0.5;
+                if (this.y < -10) this.reset();
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 200, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < 50; i++) particles.push(new Particle());
+            animateParticles();
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            sortHiveData(); // Начальная сортировка
+            renderHive();
+            initParticles();
+            document.body.addEventListener('click', initAudio, { once: true });
+        });
+    </script>
+</body>
+</html>
